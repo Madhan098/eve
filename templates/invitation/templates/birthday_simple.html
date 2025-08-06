@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event_data.eventTitle }}</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .card {
+            width: 400px;
+            height: 500px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #333;
+            text-transform: uppercase;
+        }
+        
+        .birthday-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin: 10px 0;
+            line-height: 1.2;
+        }
+        
+        .event-details {
+            font-size: 16px;
+            color: #666;
+            margin: 20px 0;
+        }
+        
+        .venue-info {
+            font-size: 14px;
+            color: #888;
+            margin-top: 15px;
+        }
+        
+        .message {
+            font-size: 18px;
+            color: #555;
+            margin-top: 30px;
+        }
+        
+        .rsvp-section {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            width: 100%;
+        }
+        
+        .rsvp-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .response-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .response-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-yes {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-maybe {
+            background-color: #ffc107;
+            color: black;
+        }
+        
+        .btn-no {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .submit-btn {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            background-color: #e55555;
+        }
+        
+        .selected {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">{{ event_data.familyName }}</div>
+            <div class="birthday-text">Happy</div>
+            <div class="birthday-text">Birthday!</div>
+            
+            <div class="event-details">
+                <strong>{{ event_data.eventTitle }}</strong><br>
+                📅 {{ event_data.eventDate }} at {{ event_data.eventTime }}
+            </div>
+            
+            <div class="venue-info">
+                📍 {{ event_data.venue }}<br>
+                {{ event_data.address }}
+            </div>
+            
+            {% if event_data.description %}
+            <div class="message">{{ event_data.description }}</div>
+            {% else %}
+            <div class="message">Come celebrate with us!</div>
+            {% endif %}
+        </div>
+        
+        {% if not session.get('rsvp_submitted_' + invitation.share_url) %}
+        <div class="rsvp-section">
+            <h3 style="text-align: center; color: #333; margin-bottom: 20px;">RSVP</h3>
+            <form method="POST" action="{{ url_for('rsvp_response', share_url=invitation.share_url) }}" class="rsvp-form">
+                <div class="form-group">
+                    <label for="guest_name">Your Name *</label>
+                    <input type="text" id="guest_name" name="guest_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="guest_email">Email</label>
+                    <input type="email" id="guest_email" name="guest_email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="guest_phone">Phone</label>
+                    <input type="tel" id="guest_phone" name="guest_phone">
+                </div>
+                
+                <div class="form-group">
+                    <label>Will you attend? *</label>
+                    <div class="response-buttons">
+                        <button type="button" class="response-btn btn-yes" onclick="selectResponse('yes', this)">Yes</button>
+                        <button type="button" class="response-btn btn-maybe" onclick="selectResponse('maybe', this)">Maybe</button>
+                        <button type="button" class="response-btn btn-no" onclick="selectResponse('no', this)">No</button>
+                    </div>
+                    <input type="hidden" id="response" name="response" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="guest_count">Number of Guests</label>
+                    <select id="guest_count" name="guest_count">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5+</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message (Optional)</label>
+                    <textarea id="message" name="message" rows="3" placeholder="Any special message or dietary requirements..."></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Submit RSVP</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="rsvp-section">
+            <h3 style="text-align: center; color: #28a745;">Thank you for your RSVP!</h3>
+            <p style="text-align: center; color: #666;">We look forward to celebrating with you!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function selectResponse(response, button) {
+            // Remove selected class from all buttons
+            document.querySelectorAll('.response-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked button
+            button.classList.add('selected');
+            
+            // Set the hidden input value
+            document.getElementById('response').value = response;
+        }
+    </script>
+</body>
+</html>

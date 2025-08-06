@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Create Invitation - EventCraft Pro{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1 class="display-6 fw-bold">Create New Invitation</h1>
+                <p class="lead text-muted">Fill in your event details to get started</p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ url_for('create_invitation_post') }}">
+                            <!-- Event Type Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Event Type *</label>
+                                <div class="row g-3">
+                                    {% for event_type in event_types %}
+                                        <div class="col-md-4">
+                                            <input type="radio" class="btn-check" name="eventType" id="event-{{ event_type.name }}" 
+                                                   value="{{ event_type.name }}" required onchange="showEventForm('{{ event_type.name }}')">
+                                            <label class="btn btn-outline-primary w-100 p-3" for="event-{{ event_type.name }}">
+                                                <i class="{{ event_type.icon }} fa-2x d-block mb-2" style="color: {{ event_type.color }};"></i>
+                                                <strong>{{ event_type.display_name }}</strong>
+                                                <small class="d-block text-muted">{{ event_type.description }}</small>
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Event Details Form (Initially Hidden) -->
+                            <div id="eventDetailsForm" style="display: none;">
+                                <!-- Religious Type Selection -->
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold">Religious/Cultural Type *</label>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <input type="radio" class="btn-check" name="religiousType" id="religious-hindu" 
+                                                   value="hindu" required>
+                                            <label class="btn btn-outline-success w-100 p-3" for="religious-hindu">
+                                                <div class="fs-2 mb-2">🕉️</div>
+                                                <strong>Hindu</strong>
+                                            </label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="radio" class="btn-check" name="religiousType" id="religious-muslim" 
+                                                   value="muslim" required>
+                                            <label class="btn btn-outline-success w-100 p-3" for="religious-muslim">
+                                                <div class="fs-2 mb-2">☪️</div>
+                                                <strong>Muslim</strong>
+                                            </label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="radio" class="btn-check" name="religiousType" id="religious-christian" 
+                                                   value="christian" required>
+                                            <label class="btn btn-outline-success w-100 p-3" for="religious-christian">
+                                                <div class="fs-2 mb-2">✝️</div>
+                                                <strong>Christian</strong>
+                                            </label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="radio" class="btn-check" name="religiousType" id="religious-general" 
+                                                   value="general" required>
+                                            <label class="btn btn-outline-success w-100 p-3" for="religious-general">
+                                                <div class="fs-2 mb-2">🌍</div>
+                                                <strong>General</strong>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            <!-- Family Information -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="familyName" class="form-label fw-semibold">Family Name *</label>
+                                    <input type="text" class="form-control form-control-lg" id="familyName" name="familyName" 
+                                           placeholder="e.g., The Sharma Family" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="mainImage" class="form-label fw-semibold">Main Photo (Engagement/Pre-wedding)</label>
+                                    <input type="file" class="form-control form-control-lg" id="mainImage" name="mainImage" 
+                                           accept="image/*">
+                                </div>
+                            </div>
+
+                            <!-- Basic Event Information -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="eventTitle" class="form-label fw-semibold">Event Title *</label>
+                                    <input type="text" class="form-control form-control-lg" id="eventTitle" name="eventTitle" 
+                                           placeholder="e.g., Sarah & John's Wedding" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="eventDate" class="form-label fw-semibold">Event Date *</label>
+                                    <input type="date" class="form-control form-control-lg" id="eventDate" name="eventDate" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="eventTime" class="form-label fw-semibold">Event Time *</label>
+                                    <input type="time" class="form-control form-control-lg" id="eventTime" name="eventTime" required>
+                                </div>
+                            </div>
+
+                            <!-- Venue Information -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="venue" class="form-label fw-semibold">Venue Name *</label>
+                                    <input type="text" class="form-control form-control-lg" id="venue" name="venue" 
+                                           placeholder="e.g., Grand Ballroom" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="address" class="form-label fw-semibold">Venue Address *</label>
+                                    <input type="text" class="form-control form-control-lg" id="address" name="address" 
+                                           placeholder="Full address with city, state" required>
+                                </div>
+                            </div>
+
+                            <!-- Event Description -->
+                            <div class="mb-4">
+                                <label for="description" class="form-label fw-semibold">Event Description</label>
+                                <textarea class="form-control" id="description" name="description" rows="3" 
+                                          placeholder="Add any special instructions, dress code, or additional details..."></textarea>
+                            </div>
+
+                            <!-- Gallery Images -->
+                            <div class="mb-4">
+                                <label for="galleryImages" class="form-label fw-semibold">Gallery Images (2-4 photos)</label>
+                                <input type="file" class="form-control form-control-lg" id="galleryImages" name="galleryImages" 
+                                       accept="image/*" multiple>
+                                <div class="form-text">Upload 2-4 images for your invitation gallery</div>
+                            </div>
+
+                            <!-- Host Information -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label for="hostName" class="form-label fw-semibold">Host Name *</label>
+                                    <input type="text" class="form-control form-control-lg" id="hostName" name="hostName" 
+                                           value="{{ session.user_name }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="contactPhone" class="form-label fw-semibold">Contact Phone</label>
+                                    <input type="tel" class="form-control form-control-lg" id="contactPhone" name="contactPhone" 
+                                           placeholder="Phone number for inquiries">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="contactEmail" class="form-label fw-semibold">Contact Email</label>
+                                    <input type="email" class="form-control form-control-lg" id="contactEmail" name="contactEmail" 
+                                           value="{{ session.user_email }}" placeholder="Email for inquiries">
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                                <div>
+                                    <button type="button" class="btn btn-info btn-lg me-2" onclick="previewInvitation()">
+                                        <i class="fas fa-eye me-2"></i>Preview
+                                    </button>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-arrow-right me-2"></i>Choose Template
+                                    </button>
+                                </div>
+                            </div>
+                            </div> <!-- Close eventDetailsForm -->
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function showEventForm(eventType) {
+    document.getElementById('eventDetailsForm').style.display = 'block';
+    document.getElementById('eventDetailsForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function previewInvitation() {
+    const formData = new FormData(document.querySelector('form'));
+    const eventType = formData.get('eventType');
+    const religiousType = formData.get('religiousType');
+    
+    if (!eventType || !religiousType) {
+        alert('Please select both event type and religious type first');
+        return;
+    }
+    
+    // Create a simple preview modal or new window
+    const previewWindow = window.open('', '_blank', 'width=800,height=600');
+    previewWindow.document.write(`
+        <html>
+            <head>
+                <title>Invitation Preview</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+            </head>
+            <body class="bg-light">
+                <div class="container py-4">
+                    <div class="card shadow">
+                        <div class="card-body text-center">
+                            <h2>Preview - ${formData.get('eventTitle') || 'Your Event'}</h2>
+                            <p>Event Type: ${eventType}</p>
+                            <p>Religious Type: ${religiousType}</p>
+                            <p>Family: ${formData.get('familyName') || 'Family Name'}</p>
+                            <p>Date: ${formData.get('eventDate')}</p>
+                            <p>Time: ${formData.get('eventTime')}</p>
+                            <p>Venue: ${formData.get('venue')}</p>
+                            <small class="text-muted">This is a basic preview. Full design will be applied after template selection.</small>
+                        </div>
+                    </div>
+                </div>
+            </body>
+        </html>
+    `);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date to today
+    const dateInput = document.getElementById('eventDate');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    
+    // Auto-generate event title based on event type and family name
+    const eventTypeInputs = document.querySelectorAll('input[name="eventType"]');
+    const eventTitleInput = document.getElementById('eventTitle');
+    const familyNameInput = document.getElementById('familyName');
+    
+    function updateEventTitle() {
+        const selectedEventType = document.querySelector('input[name="eventType"]:checked');
+        if (selectedEventType && familyNameInput.value) {
+            const eventType = selectedEventType.value;
+            const familyName = familyNameInput.value;
+            
+            let suggestion = '';
+            switch(eventType) {
+                case 'wedding':
+                    suggestion = `${familyName} Wedding Celebration`;
+                    break;
+                case 'birthday':
+                    suggestion = `${familyName} Birthday Party`;
+                    break;
+                case 'anniversary':
+                    suggestion = `${familyName} Anniversary Celebration`;
+                    break;
+                case 'babyshower':
+                    suggestion = `${familyName} Baby Shower`;
+                    break;
+                case 'graduation':
+                    suggestion = `${familyName} Graduation Party`;
+                    break;
+                case 'retirement':
+                    suggestion = `${familyName} Retirement Party`;
+                    break;
+            }
+            
+            if (suggestion && !eventTitleInput.value) {
+                eventTitleInput.value = suggestion;
+            }
+        }
+    }
+    
+    eventTypeInputs.forEach(input => {
+        input.addEventListener('change', updateEventTitle);
+    });
+    
+    familyNameInput.addEventListener('input', updateEventTitle);
+});
+</script>
+{% endblock %}
